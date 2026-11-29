@@ -134,6 +134,15 @@ symlink_kitty() {
 	fi	
 }
 
+# Symlink the ghostty configuration file
+symlink_ghostty() {
+	if send_prompt "Do you want to symlink ${BOLD}config.ghostty${RESET}? This may delete your existing ghostty configuration file ${PROMPT}"; then
+		mkdir -p "${HOME}/.config/ghostty"
+		rm -f "${HOME}/.config/ghostty/config.ghostty"
+		ln -sv "${BASEDIR}/dotfiles/ghostty/config.ghostty" "${HOME}/.config/ghostty/config.ghostty"
+	fi
+}
+
 # Symlink the hyprland configuration file
 symlink_hyprland() {
 	if send_prompt "Do you want to symlink ${BOLD}hyprland.lua${RESET}? This may delete your existing hyprland.lua file ${PROMPT}"; then
@@ -356,6 +365,7 @@ install_full_profile() {
 	symlink_pi
 	symlink_emacs
 	symlink_kitty
+	symlink_ghostty
 	symlink_hyprland
 	symlink_waybar
 	symlink_kanshi

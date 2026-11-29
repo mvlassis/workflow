@@ -34,6 +34,7 @@ Application configuration lives in [`dotfiles/`](dotfiles/) and is symlinked int
 | `zshrc` | `~/.zshrc` |
 | `init.el` | `~/.emacs.d/init.el` |
 | `kitty/` | `~/.config/kitty/kitty.conf`, `~/.config/kitty/ssh.conf` |
+| `ghostty/` | `~/.config/ghostty/config.ghostty` |
 | `hyprland/` | `~/.config/hypr/` |
 | `waybar/` | `~/.config/waybar/` |
 | `kanshi/` | `~/.config/kanshi/` |
