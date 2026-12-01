@@ -15,6 +15,7 @@ kitty
 kubecolor
 kustomize
 opencode
+pi-coding-agent
 pyright
 ripgrep
 tox

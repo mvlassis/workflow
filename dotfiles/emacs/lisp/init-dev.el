@@ -75,8 +75,19 @@
 (use-package dap-mode :defer t)
 
 ;;; Git
+(defun my/magit-display-buffer (buffer)
+  "Show diff BUFFER fullframe; use the default behavior for others."
+  (if (with-current-buffer buffer (derived-mode-p 'magit-diff-mode))
+      (let ((window (display-buffer buffer '(display-buffer-same-window))))
+        (select-window window)
+        (delete-other-windows window)
+        window)
+    (magit-display-buffer-traditional buffer)))
+
 (use-package magit
   :ensure t
+  :custom
+  (magit-display-buffer-function #'my/magit-display-buffer)
   :config
   ;; `d P' in magit: diff a GitHub PR (needs the gh CLI).
   (transient-append-suffix 'magit-diff "p"
