@@ -55,9 +55,11 @@ hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
 hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
 hl.env("GDK_BACKEND", "wayland,x11,*")
--- Electron/Chromium apps (Spotify, Discord, ...) pick native Wayland instead
+-- Electron apps pick native Wayland instead
 -- of getting blurry-upscaled through XWayland under fractional scaling.
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+
+-- NVIDIA
 hl.env("LIBVA_DRIVER_NAME", "nvidia")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
 
