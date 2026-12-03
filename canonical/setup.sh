@@ -13,6 +13,14 @@ sudo apt-get remove -y docker-ce docker-ce-cli containerd.io
 sudo rm -rf /run/containerd
 
 sudo concierge prepare -c "$(dirname "${BASH_SOURCE[0]}")/concierge.yaml"
+
+# Patch Cilium config and restart it to pick up the changes
+sudo k8s kubectl -n kube-system patch configmap cilium-config --type merge \
+  --patch '{"data":{"bpf-lb-sock-hostns-only":"true"}}'
+sudo k8s kubectl -n kube-system patch configmap cilium-config --type merge \
+  --patch '{"data":{"cni-exclusive":"false"}}'
+sudo k8s kubectl -n kube-system rollout restart ds/cilium
+
 juju add-model kubeflow
 
 # Add ceph
