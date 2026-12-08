@@ -41,7 +41,6 @@ check_source () {
 }
 
 # Source fzf to enable fuzzy searching
-check_source "${HOME}/.env"
 check_source "/usr/share/fzf/key-bindings.bash"
 check_source "/usr/share/fzf/completion.bash"
 check_source "/usr/share/doc/fzf/examples/key-bindings.bash"
@@ -71,6 +70,13 @@ export EDITOR="emacsclient -t"
 # See https://www.gnupg.org/documentation/manuals/gnupg/Invoking-GPG_002dAGENT.html
 GPG_TTY=$(tty)
 export GPG_TTY
+
+# Load environment variables from ~/.env
+if [[ -f "${HOME}/.env" ]]; then
+    set -a
+    source "${HOME}/.env"
+    set +a
+fi
 
 
 # Aliases
