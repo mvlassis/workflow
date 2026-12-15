@@ -1,0 +1,9 @@
+[Unit]
+Description=Rerun failed CI jobs for my open PRs
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/home/ubuntu/workflow/canonical/rerun-failed-ci.sh
+Environment=PATH=/usr/local/bin:/usr/bin:/bin:/snap/bin
