@@ -334,5 +334,25 @@ Black wins when both are configured; use `.dir-locals.el' to override."
 (use-package arduino-mode
   :mode ("\\.ino\\'" . arduino-mode))
 
+;;; Code folding (hideshow)
+(use-package hideshow
+  :ensure nil
+  :hook (prog-mode . hs-minor-mode)
+  :config
+  (defun my/hs-show-level (n)
+    "Show all blocks, then fold every block at nesting level N.
+Blocks nested deeper are hidden inside them."
+    (interactive "p")
+    (let ((inhibit-message t)
+          (inhibit-redisplay t))
+      (hs-show-all)
+      (hs-hide-level-recursive n (point-min) (point-max))))
+  (dolist (n '(1 2 3 4))
+    (let ((n n))
+      (define-key hs-minor-mode-map (kbd (format "M-%d" n))
+        (lambda () (interactive) (my/hs-show-level n)))))
+  (define-key hs-minor-mode-map (kbd "M-5") #'hs-show-all)
+  (define-key hs-minor-mode-map (kbd "C-<tab>") #'hs-toggle-hiding))
+
 (provide 'init-dev)
 ;;; init-dev.el ends here
