@@ -28,5 +28,8 @@
     "ctrl+t",
     "shift+tab"
   ],
-  "app.thinking.toggle": "ctrl+shift+t"
+  "app.thinking.toggle": [
+    "ctrl+shift+t",
+    "alt+t"
+  ]
 }
