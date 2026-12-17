@@ -4,8 +4,12 @@
 # Usage: ./rerun-failed-ci.sh [--dry-run] [owner]   (owner optional: limit to org/user)
 set -euo pipefail
 
-WARN_THRESHOLD="${WARN_THRESHOLD:-5}"   # warn when a run has been attempted more than this many times
-MAX_RERUNS="${MAX_RERUNS:-10}"         # stop rerunning a run once it has been rerun this many times
+WARN_THRESHOLD="${WARN_THRESHOLD:-3}"   # warn when a run has been attempted more than this many times
+# Hard limit: once a run has been rerun ERROR_THRESHOLD times, stop rerunning it
+# (it is likely failing for a real reason, not a flake). Counts reruns only, so
+# run_attempt 1 (the original run) does not count. Contrast with WARN_THRESHOLD,
+# which only prints a warning but still reruns.
+ERROR_THRESHOLD="${ERROR_THRESHOLD:-5}"
 DRY=0
 [[ "${1:-}" == "--dry-run" ]] && { DRY=1; shift; }
 OWNER="${1:-}"
@@ -34,8 +38,8 @@ while read -r repo num url; do
       WARNED=$((WARNED+1))
     fi
     # run_attempt 1 is the original run, so reruns so far = attempt - 1
-    if (( attempt - 1 >= MAX_RERUNS )); then
-      echo "[max] $url: run $id already rerun $((attempt-1)) times (>= $MAX_RERUNS), not rerunning"
+    if (( attempt - 1 >= ERROR_THRESHOLD )); then
+      echo "[max] $url: run $id already rerun $((attempt-1)) times (>= $ERROR_THRESHOLD), not rerunning"
       MAXED=$((MAXED+1))
       continue
     fi
@@ -56,7 +60,7 @@ done < <(gh "${args[@]}")
 
 echo "---- Summary ----"
 echo "Runs with > $WARN_THRESHOLD attempts: $WARNED"
-echo "Runs skipped (>= $MAX_RERUNS reruns): $MAXED"
+echo "Runs skipped (>= $ERROR_THRESHOLD reruns): $MAXED"
 echo "PRs skipped (no failed runs): $SKIPPED"
 if (( DRY )); then
   echo "Runs that would be rerun:     $WOULD"
