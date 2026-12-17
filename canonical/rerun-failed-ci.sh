@@ -5,6 +5,7 @@
 set -euo pipefail
 
 WARN_THRESHOLD="${WARN_THRESHOLD:-5}"   # warn when a run has been attempted more than this many times
+MAX_RERUNS="${MAX_RERUNS:-10}"         # stop rerunning a run once it has been rerun this many times
 DRY=0
 [[ "${1:-}" == "--dry-run" ]] && { DRY=1; shift; }
 OWNER="${1:-}"
@@ -14,7 +15,7 @@ args=(search prs --author @me --state open --draft=false
       --jq '.[] | "\(.repository.nameWithOwner) \(.number) \(.url)"')
 [[ -n "$OWNER" ]] && args+=(--owner "$OWNER")
 
-RERUN=0; WARNED=0; SKIPPED=0; FAILED=0; WOULD=0
+RERUN=0; MAXED=0; WARNED=0; SKIPPED=0; FAILED=0; WOULD=0
 
 while read -r repo num url; do
   branch_sha=$(gh pr view "$num" -R "$repo" --json headRefOid --jq .headRefOid)
@@ -31,6 +32,12 @@ while read -r repo num url; do
     if (( attempt > WARN_THRESHOLD )); then
       echo "[WARN] $url: run $id has failed $attempt times (> $WARN_THRESHOLD)" >&2
       WARNED=$((WARNED+1))
+    fi
+    # run_attempt 1 is the original run, so reruns so far = attempt - 1
+    if (( attempt - 1 >= MAX_RERUNS )); then
+      echo "[max] $url: run $id already rerun $((attempt-1)) times (>= $MAX_RERUNS), not rerunning"
+      MAXED=$((MAXED+1))
+      continue
     fi
     if (( DRY )); then
       echo "[dry-run] $url: would rerun failed jobs of run $id"
@@ -49,6 +56,7 @@ done < <(gh "${args[@]}")
 
 echo "---- Summary ----"
 echo "Runs with > $WARN_THRESHOLD attempts: $WARNED"
+echo "Runs skipped (>= $MAX_RERUNS reruns): $MAXED"
 echo "PRs skipped (no failed runs): $SKIPPED"
 if (( DRY )); then
   echo "Runs that would be rerun:     $WOULD"
